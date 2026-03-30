@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Houston Eats 🍽</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f3;
+    --bg3: #efefec;
+    --text: #1a1a1a;
+    --text2: #666;
+    --text3: #999;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-dark: #0F6E56;
+    --amber: #EF9F27;
+    --amber-light: #FAEEDA;
+    --amber-dark: #854F0B;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1e;
+      --bg2: #2c2c2e;
+      --bg3: #3a3a3c;
+      --text: #f2f2f7;
+      --text2: #aeaeb2;
+      --text3: #636366;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+      --green-light: #0a3d2b;
+      --amber-light: #3d2a00;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+  #app { max-width: 560px; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+  .header { margin-bottom: 1.25rem; }
+  .header h1 { font-size: 26px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+  .header p { font-size: 14px; color: var(--text2); margin-top: 2px; }
+  .name-bar { display: flex; gap: 8px; align-items: center; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: .75rem 1rem; margin-bottom: 1rem; }
+  .name-bar input { font-family: inherit; font-size: 14px; flex: 1; border: none; background: transparent; color: var(--text); outline: none; }
+  .name-bar input::placeholder { color: var(--text3); }
+  .btn-green { font-family: inherit; font-size: 13px; padding: 7px 14px; border: none; border-radius: var(--radius-sm); background: var(--green); color: #fff; cursor: pointer; font-weight: 500; white-space: nowrap; }
+  .btn-green:hover { background: var(--green-dark); }
+  .name-tag { font-size: 13px; color: var(--text2); }
+  .name-tag strong { color: var(--text); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 1rem; }
+  .stat { background: var(--bg); border-radius: var(--radius); padding: 10px 12px; text-align: center; border: 0.5px solid var(--border); }
+  .stat-n { font-size: 20px; font-weight: 600; color: var(--text); }
+  .stat-l { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .price-legend { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 1rem; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .price-legend span { font-size: 12px; color: var(--text2); }
+  .price-legend strong { color: var(--amber); }
+  .controls { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+  .chip { font-size: 12px; padding: 5px 12px; border-radius: 999px; border: 0.5px solid var(--border2); background: var(--bg); color: var(--text2); cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .chip:hover { background: var(--bg2); }
+  .chip.active { background: var(--green); color: #fff; border-color: var(--green); }
+  .sort-sel { font-family: inherit; font-size: 12px; padding: 5px 10px; border: 0.5px solid var(--border2); border-radius: 999px; background: var(--bg); color: var(--text2); cursor: pointer; }
+  .add-toggle { font-family: inherit; font-size: 12px; padding: 5px 14px; border: 1.5px solid var(--green); border-radius: 999px; background: none; color: var(--green); cursor: pointer; font-weight: 600; margin-left: auto; }
+  .add-toggle:hover { background: var(--green-light); }
+  .add-form { background: var(--bg); border: 0.5px solid var(--border2); border-radius: var(--radius); padding: 1.1rem; margin-bottom: 1rem; }
+  .add-form h3 { font-size: 15px; font-weight: 600; margin-bottom: .9rem; color: var(--text); }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 11px; color: var(--text3); margin-bottom: 3px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .field input, .field select, .field textarea { font-family: inherit; font-size: 14px; width: 100%; padding: 8px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: var(--bg2); color: var(--text); }
+  .field input:focus, .field select:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .price-picker { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pp { font-size: 12px; padding: 6px 12px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2); background: var(--bg2); color: var(--text2); cursor: pointer; font-family: inherit; }
+  .pp:hover { background: var(--bg3); }
+  .pp.sel { background: var(--amber-light); border-color: var(--amber); color: var(--amber-dark); font-weight: 600; }
+  .form-footer { display: flex; gap: 8px; margin-top: .9rem; }
+  .cancel-btn { font-family: inherit; font-size: 13px; padding: 7px 14px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: none; color: var(--text2); cursor: pointer; }
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 8px; transition: box-shadow .15s; }
+  .card:hover { box-shadow: 0 2px 12px rgba(0,0,0,.07); }
+  .card-top { display: flex; gap: 10px; align-items: flex-start; }
+  .rank { font-size: 12px; font-weight: 600; color: var(--text3); min-width: 22px; padding-top: 3px; }
+  .card-info { flex: 1; min-width: 0; }
+  .card-name { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .card-meta { font-size: 12px; color: var(--text2); margin-bottom: 7px; }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 9px; align-items: center; }
+  .tag { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 500; }
+  .t-hh { background: #E1F5EE; color: #0F6E56; }
+  .t-dinner { background: #EEEDFE; color: #3C3489; }
+  .t-brunch { background: #FAEEDA; color: #854F0B; }
+  .t-dessert { background: #FBEAF0; color: #993556; }
+  .t-bbq { background: #FAECE7; color: #993C1D; }
+  .t-coffee { background: #F1EFE8; color: #5F5E5A; }
+  .t-cheap { background: #EAF3DE; color: #3B6D11; }
+  .t-note { background: var(--bg2); color: var(--text2); border: 0.5px solid var(--border); }
+  .visited-badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: #EAF3DE; color: #3B6D11; font-weight: 500; }
+  .want-badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: var(--bg2); color: var(--text2); }
+  .price-display { display: inline-flex; align-items: center; gap: 1px; }
+  .pd { font-size: 13px; font-weight: 600; }
+  .pd.lit { color: var(--amber); }
+  .pd.dim { color: var(--border2); }
+  .price-text { font-size: 11px; color: var(--text2); margin-left: 4px; }
+  .rate-section { margin-bottom: 6px; }
+  .rate-lbl { font-size: 11px; color: var(--text2); margin-bottom: 5px; font-weight: 500; }
+  .stars { display: flex; gap: 3px; flex-wrap: wrap; }
+  .star { font-size: 18px; cursor: pointer; color: var(--border2); user-select: none; line-height: 1; transition: color .1s, transform .1s; }
+  .star:hover { transform: scale(1.15); }
+  .star.lit { color: var(--amber); }
+  .score-row { font-size: 12px; color: var(--text2); margin-top: 5px; }
+  .score-row .myscore { font-weight: 600; color: var(--amber); }
+  .others-scores { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .avg-block { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 52px; }
+  .avg-num { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1; }
+  .avg-lbl { font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .avg-count { font-size: 10px; color: var(--text3); }
+  .card-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .act-btn { font-family: inherit; font-size: 11px; padding: 4px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: none; color: var(--text2); cursor: pointer; }
+  .act-btn:hover { background: var(--bg2); }
+  .act-btn.on { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+  .empty { text-align: center; padding: 3rem; color: var(--text3); font-size: 14px; }
+  .crew-avg-bar { height: 3px; border-radius: 999px; background: var(--bg3); margin-top: 6px; overflow: hidden; }
+  .crew-avg-fill { height: 100%; background: var(--amber); border-radius: 999px; transition: width .4s; }
+  @media (max-width: 400px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .row2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <h1>Houston Eats 🍽</h1>
+    <p>Your crew's food & drink hit list</p>
+  </div>
+
+  <div id="nameBar" class="name-bar">
+    <input id="nameIn" placeholder="Enter your name to start rating..." />
+    <button class="btn-green" onclick="setName()">Let's go</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="sTotal">0</div><div class="stat-l">total spots</div></div>
+    <div class="stat"><div class="stat-n" id="sVisited">0</div><div class="stat-l">visited</div></div>
+    <div class="stat"><div class="stat-n" id="sRated">0</div><div class="stat-l">rated</div></div>
+    <div class="stat"><div class="stat-n" id="sTop">—</div><div class="stat-l">top avg</div></div>
+  </div>
+
+  <div class="price-legend">
+    <strong style="font-size:12px;color:var(--text2)">Price guide:</strong>
+    <span><strong>$</strong> under $15</span>
+    <span><strong>$$</strong> $15–35</span>
+    <span><strong>$$$</strong> $35–60</span>
+    <span><strong>$$$$</strong> $60+</span>
+    <span><strong style="color:var(--green)">HH</strong> happy hour deals</span>
+  </div>
+
+  <div class="controls">
+    <button class="chip active" onclick="setFilter('all',this)">All</button>
+    <button class="chip" onclick="setFilter('Happy Hour',this)">Happy Hour</button>
+    <button class="chip" onclick="setFilter('Dinner',this)">Dinner</button>
+    <button class="chip" onclick="setFilter('Brunch',this)">Brunch</button>
+    <button class="chip" onclick="setFilter('Dessert',this)">Dessert</button>
+    <button class="chip" onclick="setFilter('Coffee',this)">Coffee</button>
+    <button class="chip" onclick="setFilter('BBQ',this)">BBQ</button>
+    <button class="chip" onclick="setFilter('Cheap Eats',this)">Cheap Eats</button>
+    <select class="sort-sel" onchange="setSort(this.value)">
+      <option value="alpha">A–Z</option>
+      <option value="rating">Top Rated</option>
+      <option value="price-asc">Price: Low → High</option>
+      <option value="price-desc">Price: High → Low</option>
+      <option value="visited">Visited first</option>
+    </select>
+    <button class="add-toggle" onclick="toggleForm()">+ Add spot</button>
+  </div>
+
+  <div id="addFormWrap" style="display:none">
+    <div class="add-form">
+      <h3>Add a new spot</h3>
+      <div class="field">
+        <label>Name *</label>
+        <input id="aName" placeholder="e.g. Killen's Barbecue" />
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Category *</label>
+          <select id="aCat">
+            <option value="">Select...</option>
+            <option>Happy Hour</option><option>Dinner</option><option>Brunch</option>
+            <option>Dessert</option><option>Coffee</option><option>BBQ</option><option>Cheap Eats</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Neighborhood</label>
+          <input id="aHood" placeholder="e.g. Montrose" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Price range</label>
+        <div class="price-picker" id="pricePicker">
+          <span class="pp" onclick="pickPrice(this,'$')">$ &nbsp;under $15</span>
+          <span class="pp" onclick="pickPrice(this,'$$')">$$ &nbsp;$15–35</span>
+          <span class="pp" onclick="pickPrice(this,'$$$')">$$$ &nbsp;$35–60</span>
+          <span class="pp" onclick="pickPrice(this,'$$$$')">$$$$ &nbsp;$60+</span>
+          <span class="pp" onclick="pickPrice(this,'HH')">HH &nbsp;happy hour</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Note</label>
+        <input id="aNote" placeholder="e.g. $1 oysters, great patio, BYOB..." />
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select id="aVisited">
+          <option value="no">Want to go</option>
+          <option value="yes">Already visited</option>
+        </select>
+      </div>
+      <div class="form-footer">
+        <button class="btn-green" onclick="addPlace()">Add spot</button>
+        <button class="cancel-btn" onclick="toggleForm()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+const KEY = 'houston_eats_v1';
+let me = '', filter = 'all', sortBy = 'alpha', pickedPrice = '';
+
+const PRICE_ORDER = { '$': 1, '$$': 2, '$$$': 3, '$$$$': 4, 'HH': 0 };
+const PRICE_LABELS = { '$': 'under $15', '$$': '$15–35', '$$$': '$35–60', '$$$$': '$60+' };
+const CAT_TAG = { 'Happy Hour': 't-hh', 'Dinner': 't-dinner', 'Brunch': 't-brunch', 'Dessert': 't-dessert', 'BBQ': 't-bbq', 'Coffee': 't-coffee', 'Cheap Eats': 't-cheap' };
+
+const INIT = [
+  { n: 'Lost & Found', c: 'Happy Hour', price: 'HH', note: '$5–8 drinks + food' },
+  { n: 'The Savoy', c: 'Happy Hour', price: 'HH', note: '$5–8 drinks + food' },
+  { n: 'Loro', c: 'Happy Hour', price: 'HH', note: '$5–8 drinks' },
+  { n: 'Day & Night', c: 'Happy Hour', price: 'HH', note: '$5 drinks' },
+  { n: 'Grooves', c: 'Happy Hour', price: 'HH', note: '$3–8 drinks' },
+  { n: 'Peachez', c: 'Happy Hour', price: 'HH', note: '$5–10 food & drinks' },
+  { n: "Katz's Never Kloses", c: 'Happy Hour', price: 'HH', note: '$5–6 drinks' },
+  { n: 'Azumi', c: 'Happy Hour', price: 'HH', note: '$6–10 drinks + food' },
+  { n: 'Spectators', c: 'Happy Hour', price: 'HH', note: '$3 margs' },
+  { n: 'Daiquiri Land', c: 'Happy Hour', price: 'HH', note: '$2–10 drinks + food' },
+  { n: 'Kamp', c: 'Happy Hour', price: 'HH', note: '$1 oysters, $5 drinks' },
+  { n: 'Ador Almeda', c: 'Happy Hour', price: 'HH', note: '$5 Thursdays' },
+  { n: 'Confessions', c: 'Happy Hour', price: 'HH', note: '$7 HH, $1 martini Thurs' },
+  { n: 'Daiquiri To Go', c: 'Happy Hour', price: 'HH', note: '$6 drinks' },
+  { n: 'Taste Kitchen', c: 'Happy Hour', price: 'HH', note: '$6 drinks, $1 wings' },
+  { n: "B's Wine Bar", c: 'Happy Hour', price: 'HH', note: '$5 drinks' },
+  { n: 'Prospect Park', c: 'Happy Hour', price: 'HH', note: '$3–5 HH & drinks' },
+  { n: 'Main Event', c: 'Happy Hour', price: 'HH', note: 'HH + food' },
+  { n: "Cheddar's", c: 'Happy Hour', price: 'HH', note: 'HH + food' },
+  { n: 'Provare', c: 'Dinner', price: '$$$', note: '' },
+  { n: 'Lava', c: 'Dinner', price: '$$$', note: '' },
+  { n: 'Atlas', c: 'Dinner', price: '$$$', note: '' },
+  { n: 'Guard and Grace', c: 'Dinner', price: '$$$', note: '' },
+  { n: "Jordyn's Soul Cafe", c: 'Dinner', price: '$$', note: '' },
+  { n: 'Social Junkie', c: 'Brunch', price: '$$', note: '' },
+  { n: 'Grooves', c: 'Brunch', price: '$$', note: '' },
+  { n: 'Peachez', c: 'Brunch', price: '$$', note: '' },
+  { n: 'Chapman & Kirby', c: 'Brunch', price: '$$$$', note: '' },
+  { n: 'Pour Behavior', c: 'Brunch', price: '$$', note: '' },
+  { n: 'Ciel', c: 'Brunch', price: '$$$', note: '' },
+  { n: 'Dona Letis', c: 'Brunch', price: '$', note: '' },
+  { n: 'Cinnaholic', c: 'Dessert', price: '$', note: '' },
+  { n: 'Puddery', c: 'Dessert', price: '$', note: '' },
+  { n: 'House of Pies', c: 'Dessert', price: '$', note: '' },
+  { n: 'Tacos Laguna', c: 'Cheap Eats', price: '$', note: '$1 tacos' },
+  { n: 'Lotus Seafood', c: 'Cheap Eats', price: '$', note: '' },
+  { n: 'Take the Wheel', c: 'Cheap Eats', price: '$', note: '' },
+  { n: 'Burgers Chicken & More', c: 'Cheap Eats', price: '$', note: '' },
+  { n: 'In-N-Out', c: 'Cheap Eats', price: '$', note: '' },
+];
+
+function load() {
+  try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch { return null; }
+}
+function save(d) {
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {}
+}
+
+function init() {
+  let d = load();
+  if (!d) {
+    d = INIT.map((x, i) => ({ id: i + 1, name: x.n, cat: x.c, price: x.price || '', note: x.note, hood: '', visited: false, ratings: {}, wants: [] }));
+    save(d);
+  }
+  render(d);
+}
+
+function setName() {
+  const v = document.getElementById('nameIn').value.trim();
+  if (!v) return;
+  me = v;
+  document.getElementById('nameBar').innerHTML = `<span class="name-tag">Logged in as <strong>${me}</strong></span>
+    <button class="btn-green" style="margin-left:auto;font-size:12px;padding:5px 10px" onclick="changeName()">Change</button>`;
+  init();
+}
+
+function changeName() {
+  me = '';
+  document.getElementById('nameBar').innerHTML = `<input id="nameIn" placeholder="Enter your name to start rating..." /><button class="btn-green" onclick="setName()">Let's go</button>`;
+  init();
+}
+
+function setFilter(f, el) {
+  filter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  render(load());
+}
+
+function setSort(v) { sortBy = v; render(load()); }
+
+function toggleForm() {
+  const w = document.getElementById('addFormWrap');
+  w.style.display = w.style.display === 'none' ? 'block' : 'none';
+  if (w.style.display === 'block') document.getElementById('aName').focus();
+}
+
+function pickPrice(el, v) {
+  pickedPrice = v;
+  document.querySelectorAll('.pp').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function addPlace() {
+  const name = document.getElementById('aName').value.trim();
+  const cat = document.getElementById('aCat').value;
+  if (!name || !cat) { alert('Name and category are required.'); return; }
+  let d = load() || [];
+  d.push({
+    id: Date.now(), name, cat,
+    price: pickedPrice,
+    note: document.getElementById('aNote').value.trim(),
+    hood: document.getElementById('aHood').value.trim(),
+    visited: document.getElementById('aVisited').value === 'yes',
+    ratings: {}, wants: []
+  });
+  save(d);
+  ['aName', 'aNote', 'aHood'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('aCat').value = '';
+  document.getElementById('aVisited').value = 'no';
+  pickedPrice = '';
+  document.querySelectorAll('.pp').forEach(x => x.classList.remove('sel'));
+  document.getElementById('addFormWrap').style.display = 'none';
+  render(d);
+}
+
+function rate(id, score) {
+  if (!me) { alert('Enter your name first!'); return; }
+  let d = load();
+  const p = d.find(x => x.id === id);
+  if (!p) return;
+  if (!p.ratings) p.ratings = {};
+  p.visited = true;
+  if (p.ratings[me] === score) delete p.ratings[me];
+  else p.ratings[me] = score;
+  save(d);
+  render(d);
+}
+
+function toggleWant(id) {
+  if (!me) { alert('Enter your name first!'); return; }
+  let d = load();
+  const p = d.find(x => x.id === id);
+  if (!p) return;
+  if (!p.wants) p.wants = [];
+  p.wants = p.wants.includes(me) ? p.wants.filter(x => x !== me) : [...p.wants, me];
+  save(d);
+  render(d);
+}
+
+function markVisited(id) {
+  let d = load();
+  const p = d.find(x => x.id === id);
+  if (p) p.visited = !p.visited;
+  save(d);
+  render(d);
+}
+
+function avgRating(p) {
+  const vals = Object.values(p.ratings || {});
+  if (!vals.length) return null;
+  return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+}
+
+function priceHTML(price) {
+  if (!price) return '';
+  if (price === 'HH') return `<span class="tag t-hh">HH deals</span>`;
+  const lit = (price.match(/\$/g) || []).length;
+  let s = '<span class="price-display">';
+  for (let i = 1; i <= 4; i++) s += `<span class="pd ${i <= lit ? 'lit' : 'dim'}">$</span>`;
+  s += `<span class="price-text">${PRICE_LABELS[price] || ''}</span></span>`;
+  return s;
+}
+
+function render(d) {
+  if (!d) return;
+  let list = [...d];
+  if (filter !== 'all') list = list.filter(p => p.cat === filter);
+  if (sortBy === 'rating') list.sort((a, b) => { const av = avgRating(a), bv = avgRating(b); if (!av && !bv) return 0; if (!av) return 1; if (!bv) return -1; return parseFloat(bv) - parseFloat(av); });
+  else if (sortBy === 'price-asc') list.sort((a, b) => (PRICE_ORDER[a.price] || 99) - (PRICE_ORDER[b.price] || 99));
+  else if (sortBy === 'price-desc') list.sort((a, b) => (PRICE_ORDER[b.price] || 0) - (PRICE_ORDER[a.price] || 0));
+  else if (sortBy === 'visited') list.sort((a, b) => (b.visited ? 1 : 0) - (a.visited ? 1 : 0));
+  else list.sort((a, b) => a.name.localeCompare(b.name));
+
+  const visited = d.filter(p => p.visited).length;
+  const topRated = [...d].filter(p => avgRating(p)).sort((a, b) => parseFloat(avgRating(b)) - parseFloat(avgRating(a)))[0];
+  document.getElementById('sTotal').textContent = d.length;
+  document.getElementById('sVisited').textContent = visited;
+  document.getElementById('sRated').textContent = d.filter(p => Object.keys(p.ratings || {}).length).length;
+  document.getElementById('sTop').textContent = topRated ? avgRating(topRated) + '/10' : '—';
+
+  const el = document.getElementById('list');
+  if (!list.length) { el.innerHTML = '<div class="empty">No spots in this category yet — add one!</div>'; return; }
+
+  el.innerHTML = list.map((p, i) => {
+    const avg = avgRating(p);
+    const myScore = (p.ratings || {})[me];
+    const othersArr = Object.entries(p.ratings || {}).filter(([k]) => k !== me);
+    const ratingCount = Object.keys(p.ratings || {}).length;
+    const tagCls = CAT_TAG[p.cat] || 't-note';
+    const wanted = (p.wants || []).includes(me);
+
+    const starsHtml = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n =>
+      `<span class="star${myScore >= n ? ' lit' : ''}" onclick="rate(${p.id},${n})" title="${n}/10">★</span>`
+    ).join('');
+
+    const fillPct = avg ? (parseFloat(avg) / 10 * 100).toFixed(0) : 0;
+
+    return `<div class="card">
+      <div class="card-top">
+        <span class="rank">${sortBy === 'rating' && avg ? '#' + (i + 1) : '·'}</span>
+        <div class="card-info">
+          <div class="card-name">${p.name}</div>
+          <div class="card-meta">${[p.hood, p.cat].filter(Boolean).join(' · ')}</div>
+          <div class="tags">
+            <span class="tag ${tagCls}">${p.cat}</span>
+            ${p.price ? priceHTML(p.price) : ''}
+            ${p.note ? `<span class="tag t-note">${p.note}</span>` : ''}
+            ${p.visited ? '<span class="visited-badge">✓ visited</span>' : '<span class="want-badge">want to go</span>'}
+          </div>
+          <div class="rate-section">
+            <div class="rate-lbl">${me ? 'Your rating (tap a star):' : 'Set your name above to rate'}</div>
+            <div class="stars">${starsHtml}</div>
+            ${myScore ? `<div class="score-row">Your score: <span class="myscore">${myScore}/10</span>${myScore >= 9 ? ' 🔥' : myScore >= 7 ? ' 👍' : ''}</div>` : ''}
+            ${othersArr.length ? `<div class="others-scores">${othersArr.map(([k, v]) => `${k}: ${v}/10`).join(' · ')}</div>` : ''}
+            ${avg && ratingCount > 0 ? `<div class="crew-avg-bar"><div class="crew-avg-fill" style="width:${fillPct}%"></div></div>` : ''}
+          </div>
+          <div class="card-actions">
+            ${me ? `<button class="act-btn${wanted ? ' on' : ''}" onclick="toggleWant(${p.id})">${wanted ? '✓ On my list' : '+ My list'}</button>` : ''}
+            <button class="act-btn" onclick="markVisited(${p.id})">${p.visited ? 'Undo visited' : 'Mark visited'}</button>
+          </div>
+        </div>
+        ${avg ? `<div class="avg-block"><div class="avg-num">${avg}</div><div class="avg-lbl">avg</div><div class="avg-count">${ratingCount} rating${ratingCount > 1 ? 's' : ''}</div></div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+init();
+</script>
+</body>
+</html>
